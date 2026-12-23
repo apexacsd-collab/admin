@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b12" />
+  <title>APEX HUB — Admin Control</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070b12;
+      --panel: rgba(13, 22, 35, .94);
+      --panel-2: #101c2b;
+      --line: rgba(113, 190, 232, .18);
+      --text: #e9f5ff;
+      --muted: #8ca6bb;
+      --accent: #45c8f5;
+      --accent-2: #8b7cff;
+      --danger: #ff718b;
+      --good: #63e6c3;
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0; min-height: 100svh; padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+      display: grid; place-items: center; overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 12% 10%, rgba(52, 184, 238, .16), transparent 42%),
+        radial-gradient(ellipse at 88% 85%, rgba(125, 101, 255, .14), transparent 40%),
+        linear-gradient(145deg, #070b12, #0a1320 55%, #080d16);
+      color: var(--text); font: 500 clamp(13px, 1.15vw, 15px)/1.5 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    .shell { width: min(100%, 570px); margin: auto; }
+    .card {
+      position: relative; overflow: hidden; padding: clamp(18px, 4vw, 30px);
+      border: 1px solid var(--line); border-radius: var(--radius);
+      background: var(--panel); box-shadow: 0 24px 80px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.035);
+      backdrop-filter: blur(16px);
+    }
+    .card::before { content: ""; position: absolute; inset: 0 18% auto; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent); opacity: .85; }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .mark { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border: 1px solid rgba(69,200,245,.35); border-radius: 13px; color: var(--accent); background: linear-gradient(145deg, rgba(69,200,245,.16), rgba(139,124,255,.12)); font-weight: 900; letter-spacing: -.08em; }
+    .brand-name { font-size: clamp(14px, 2.1vw, 17px); font-weight: 850; letter-spacing: .19em; }
+    .brand-sub { margin-top: 1px; color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(21px, 4.5vw, 31px); line-height: 1.12; letter-spacing: -.045em; overflow-wrap: anywhere; }
+    .intro { margin: 10px 0 20px; color: var(--muted); max-width: 54ch; font-size: clamp(12px, 2.4vw, 14px); }
+    .auth-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 11px 12px; margin-bottom: 16px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.025); }
+    .auth-label { min-width: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .auth-label strong { display: block; color: var(--text); font-size: 13px; font-weight: 700; }
+    .admin-roster { display: flex; flex-wrap: wrap; gap: 7px; margin: -5px 0 16px; }
+    .admin-chip { max-width: 100%; padding: 6px 9px; border: 1px solid rgba(69,200,245,.16); border-radius: 9px; background: rgba(69,200,245,.045); color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+    .admin-chip strong { color: var(--text); font-weight: 750; }
+    .form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); gap: 13px; }
+    .field { min-width: 0; margin-bottom: 13px; }
+    .field.full { grid-column: 1 / -1; }
+    label { display: block; margin: 0 0 6px; color: #c6d9e9; font-size: 12px; font-weight: 750; letter-spacing: .035em; }
+    input, textarea, select {
+      display: block; width: 100%; min-width: 0; border: 1px solid rgba(134,177,210,.22); outline: none;
+      border-radius: 11px; padding: 11px 12px; color: var(--text); background: var(--panel-2);
+      font: inherit; font-size: clamp(12px, 2.4vw, 14px); transition: border-color .18s, box-shadow .18s;
+    }
+    textarea { min-height: 78px; max-height: 150px; resize: vertical; line-height: 1.45; }
+    input:focus, textarea:focus, select:focus { border-color: rgba(69,200,245,.72); box-shadow: 0 0 0 3px rgba(69,200,245,.11); }
+    input::placeholder, textarea::placeholder { color: #60788d; }
+    .hint { margin-top: 5px; color: #718ba0; font-size: 11px; overflow-wrap: anywhere; }
+    .preview { margin: 2px 0 16px; padding: 12px 13px; border: 1px solid rgba(69,200,245,.22); border-radius: 13px; background: linear-gradient(120deg, rgba(69,200,245,.075), rgba(139,124,255,.065)); }
+    .preview-head { margin-bottom: 5px; color: var(--accent); font-size: 10px; font-weight: 850; letter-spacing: .16em; text-transform: uppercase; }
+    #previewText, #announcementPreview { color: var(--text); font-size: clamp(13px, 2.6vw, 16px); font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+    button { min-height: 43px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 15px; color: var(--text); background: rgba(255,255,255,.045); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; transition: transform .16s, filter .16s, border-color .16s; }
+    button:hover { filter: brightness(1.15); border-color: rgba(69,200,245,.4); }
+    button:active { transform: scale(.985); }
+    button:disabled { opacity: .5; cursor: wait; }
+    .primary { border: 0; color: #04111a; background: linear-gradient(100deg, #56d5f5, #8c9bff); box-shadow: 0 8px 24px rgba(69,200,245,.15); }
+    .small { min-height: 36px; padding: 7px 11px; font-size: 11px; }
+    .danger { color: #ffc1cc; border-color: rgba(255,113,139,.28); }
+    .status { min-height: 38px; margin-top: 13px; padding: 9px 11px; border-radius: 11px; background: rgba(255,255,255,.035); color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .status.good { color: var(--good); background: rgba(99,230,195,.07); }
+    .status.bad { color: #ff9bab; background: rgba(255,113,139,.07); }
+    .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 15px; color: #657d91; font-size: 10px; }
+    .hidden { display: none !important; }
+    .reset-note { text-align: center; padding: 30px 8px; color: var(--good); font-weight: 750; }
+    .admin-panel { margin-top: 18px; padding: clamp(14px, 3vw, 20px); border: 1px solid rgba(139,124,255,.26); border-radius: 15px; background: linear-gradient(135deg, rgba(69,200,245,.055), rgba(139,124,255,.075)); }
+    .admin-panel h2 { margin: 0 0 5px; font-size: clamp(16px, 3.7vw, 21px); letter-spacing: -.025em; }
+    .admin-panel .panel-copy { margin: 0 0 13px; color: var(--muted); font-size: 12px; }
+    .admin-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; margin-top: 8px; }
+    .admin-status { min-height: 32px; margin-top: 10px; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+    .admin-status.good { color: var(--good); }
+    .admin-status.bad { color: #ff9bab; }
+    @media (max-width: 440px) {
+      .admin-actions { grid-template-columns: 1fr; }
+      body { padding-left: 9px; padding-right: 9px; }
+      .card { padding: 17px 14px; border-radius: 16px; }
+      .form-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+      .actions { grid-template-columns: 1fr; }
+      .actions button { width: 100%; }
+    }
+    @media (max-height: 640px) {
+      body { place-items: start center; }
+      .shell { margin: 8px auto; }
+      .card { padding-top: 16px; padding-bottom: 16px; }
+      .intro { margin-bottom: 12px; }
+      .field { margin-bottom: 9px; }
+      textarea { min-height: 58px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="card">
+      <div class="brand">
+        <div class="mark">A</div>
+        <div><div class="brand-name">APEX HUB</div><div class="brand-sub">Remote update control</div></div>
+      </div>
+      <h1>Apex Admin Control</h1>
+      <p class="intro">Publish version updates and send live announcements to Apex users. The two controls operate independently.</p>
+
+      <div class="auth-row">
+        <div class="auth-label"><strong id="authTitle">Admin not signed in</strong><span id="authSub">Google Admin account required</span></div>
+        <button id="loginBtn" class="small primary" type="button">Sign in with Google</button>
+        <button id="logoutBtn" class="small hidden" type="button">Sign out</button>
+      </div>
+      <div class="admin-roster" aria-label="Authorized Apex Google accounts">
+        <div class="admin-chip"><strong>murder drones</strong> · god544895@gmail.com</div>
+        <div class="admin-chip"><strong>Apex Official</strong> · apexacsd@gmail.com</div>
+        <div class="admin-chip"><strong>ForeverA</strong> · foreverspacexc@gmail.com</div>
+      </div>
+
+      <form id="publishForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="version">LATEST APEX VERSION</label>
+            <input id="version" name="version" value="2.30" maxlength="24" placeholder="2.28" required />
+            <div class="hint">Example: 2.29</div>
+          </div>
+          <div class="field">
+            <label for="expiry">COMMAND LIFETIME</label>
+            <select id="expiry" name="expiry">
+              <option value="5">5 minutes</option>
+              <option value="10" selected>10 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="30">30 minutes</option>
+              <option value="60">1 hour</option>
+            </select>
+            <div class="hint">Allows late clients to receive it.</div>
+          </div>
+          <div class="field full">
+            <label for="message">MESSAGE BEFORE REJOIN</label>
+            <textarea id="message" name="message" maxlength="180" required>UPD APEX!</textarea>
+            <div class="hint"><span id="charCount">9</span>/180 characters · Preview text auto-scales to the screen.</div>
+          </div>
+          <div class="field full">
+            <label for="loader">RAW LOADSTRING URL</label>
+            <input id="loader" name="loader" type="url" inputmode="url" placeholder="https://raw.githubusercontent.com/foreverspacexc-blip/Apex/main/Apex_v2_30_AdminEmails_RejoinGuard.lua" required />
+            <div class="hint">Only raw.githubusercontent.com/foreverspacexc-blip/Apex/ URLs are accepted. Upload the Apex .lua file to your repository first. Never put a service-role key here.</div>
+          </div>
+        </div>
+
+        <div class="preview"><div class="preview-head">In-game notice preview</div><div id="previewText">UPD APEX!</div></div>
+        <div class="actions">
+          <button id="publishBtn" class="primary" type="submit">PUBLISH REJOIN COMMAND</button>
+          <button id="clearBtn" class="danger" type="button">Cancel command</button>
+        </div>
+      </form>
+
+      <section class="admin-panel" aria-labelledby="announcementTitle">
+        <h2 id="announcementTitle">Apex Admin Message</h2>
+        <p class="panel-copy">Send a live announcement to running Apex clients. It appears in Roblox chat and on-screen with a notice sound.</p>
+        <div class="field">
+          <label for="announcementMessage">ANNOUNCEMENT TEXT</label>
+          <textarea id="announcementMessage" maxlength="240" placeholder="Type your message to all Apex users…"></textarea>
+          <div class="hint"><span id="announcementCount">0</span>/240 characters · Supports line breaks.</div>
+        </div>
+        <div class="field">
+          <label for="announcementExpiry">MESSAGE LIFETIME</label>
+          <select id="announcementExpiry">
+            <option value="5">5 minutes</option>
+            <option value="10" selected>10 minutes</option>
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="60">1 hour</option>
+          </select>
+          <div class="hint">Clients check every 5 seconds. Each message is shown once per client.</div>
+        </div>
+        <div class="preview"><div class="preview-head">Announcement preview</div><div id="announcementPreview">Your announcement will appear here.</div></div>
+        <div class="admin-actions">
+          <button id="announcementBtn" class="primary" type="button" disabled>PUBLISH ADMIN MESSAGE</button>
+          <button id="clearAnnouncementBtn" class="danger small" type="button" disabled>Clear active message</button>
+        </div>
+        <div id="announcementStatus" class="admin-status">Sign in with Google Admin to publish.</div>
+      </section>
+
+      <div id="resetPanel" class="reset-note hidden">Command published.<br><span style="font-size:12px;color:var(--muted);font-weight:500">This form will clear in 5 seconds.</span></div>
+      <div id="status" class="status">Connect a Google Admin account to publish.</div>
+      <div class="foot"><span>APEX HUB · Supabase control</span><span>Responsive layout · One-shot form</span></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm';
+
+    const SUPABASE_URL = 'https://ysliushmitzoyahakeow.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_GO_cBCqm82xZ3pSF5gU4pw_Ya8EDgPa';
+    const FUNCTION_URL = SUPABASE_URL + '/functions/v1/apex-rejoin';
+    const AUTH_REDIRECT_URL = 'https://foreverspacexc-blip.github.io/Apex/rejoin.html'; // Always return to Apex, never the page's hosting domain.
+    const ADMIN_ACCOUNTS = [
+      { email: 'god544895@gmail.com', name: 'murder drones' },
+      { email: 'apexacsd@gmail.com', name: 'Apex Official' },
+      { email: 'foreverspacexc@gmail.com', name: 'ForeverA' },
+      // Keep the previously authorized admin account active.
+      { email: 'ninjagamerbshorts12@gmail.com', name: 'Legacy Admin' }
+    ];
+    const ALLOWED_ADMINS = ADMIN_ACCOUNTS.map(account => account.email);
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    const $ = (id) => document.getElementById(id);
+    let session = null;
+    let resetTimer = null;
+
+    function setStatus(message, type = '') {
+      const el = $('status');
+      el.textContent = message;
+      el.className = 'status' + (type ? ' ' + type : '');
+    }
+    function updatePreview() {
+      const text = $('message').value || 'UPD APEX!';
+      $('previewText').textContent = text;
+      $('charCount').textContent = String($('message').value.length);
+    }
+    function renderAuth() {
+      const email = session?.user?.email?.toLowerCase() || '';
+      const account = ADMIN_ACCOUNTS.find(item => item.email === email);
+      const allowed = !!account;
+      $('authTitle').textContent = session ? (account ? account.name : (email || 'Signed in')) : 'Admin not signed in';
+      $('authSub').textContent = session ? (allowed ? email + ' · Google Admin connected' : 'This account is not on the Apex Admin list') : 'Google Admin account required';
+      $('loginBtn').classList.toggle('hidden', !!session);
+      $('logoutBtn').classList.toggle('hidden', !session);
+      $('publishBtn').disabled = !session || !allowed;
+      $('clearBtn').disabled = !session || !allowed;
+      $('announcementBtn').disabled = !session || !allowed;
+      $('clearAnnouncementBtn').disabled = !session || !allowed;
+    }
+    async function postAdmin(body) {
+      if (!session?.access_token) throw new Error('Sign in with your Google Admin account first.');
+      const response = await fetch(FUNCTION_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Authorization': 'Bearer ' + session.access_token
+        },
+        body: JSON.stringify(body)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.ok) throw new Error(data.error || ('Request failed (' + response.status + ').'));
+      return data;
+    }
+    async function refreshCurrentStatus() {
+      try {
+        const response = await fetch(FUNCTION_URL + '?t=' + Date.now(), {
+          cache: 'no-store',
+          headers: { 'apikey': SUPABASE_PUBLISHABLE_KEY }
+        });
+        const data = await response.json();
+        if (data.active) {
+          setStatus('Active: target v' + data.target_version + ' · expires ' + new Date(data.expires_at).toLocaleTimeString(), 'good');
+        } else if (!session) {
+          setStatus('No active command. Sign in to publish a new one.');
+        }
+        if (data.announcement) {
+          $('announcementStatus').textContent = 'Active until ' + new Date(data.announcement.expires_at).toLocaleTimeString() + ': ' + data.announcement.message;
+          $('announcementStatus').className = 'admin-status good';
+        }
+      } catch (_) { /* The form remains usable even if the status preview is unavailable. */ }
+    }
+
+    function updateAnnouncementPreview() {
+      const value = $('announcementMessage').value || 'Your announcement will appear here.';
+      $('announcementPreview').textContent = value;
+      $('announcementCount').textContent = String($('announcementMessage').value.length);
+    }
+
+    $('announcementMessage').addEventListener('input', updateAnnouncementPreview);
+    $('announcementBtn').addEventListener('click', async () => {
+      const message = $('announcementMessage').value.trim();
+      if (!message) {
+        $('announcementStatus').textContent = 'Type an announcement first.';
+        $('announcementStatus').className = 'admin-status bad';
+        return;
+      }
+      $('announcementBtn').disabled = true;
+      $('announcementBtn').textContent = 'PUBLISHING…';
+      try {
+        const result = await postAdmin({
+          action: 'publish_announcement',
+          message,
+          expires_minutes: Number($('announcementExpiry').value)
+        });
+        $('announcementStatus').textContent = 'Message published. Apex clients will display it once. Expires ' + new Date(result.expires_at).toLocaleTimeString() + '.';
+        $('announcementStatus').className = 'admin-status good';
+        $('announcementBtn').textContent = 'PUBLISHED · CLEARING IN 5S';
+        window.setTimeout(() => {
+          $('announcementMessage').value = '';
+          updateAnnouncementPreview();
+          $('announcementBtn').textContent = 'PUBLISH ADMIN MESSAGE';
+          renderAuth();
+        }, 5000);
+      } catch (error) {
+        $('announcementStatus').textContent = error.message || 'Unable to publish announcement.';
+        $('announcementStatus').className = 'admin-status bad';
+        $('announcementBtn').textContent = 'PUBLISH ADMIN MESSAGE';
+        renderAuth();
+      }
+    });
+
+    $('clearAnnouncementBtn').addEventListener('click', async () => {
+      if (!confirm('Clear the active Apex Admin Message? Clients that have not received it yet will no longer see it.')) return;
+      $('clearAnnouncementBtn').disabled = true;
+      try {
+        await postAdmin({ action: 'clear_announcement' });
+        $('announcementStatus').textContent = 'Active announcement cleared.';
+        $('announcementStatus').className = 'admin-status good';
+      } catch (error) {
+        $('announcementStatus').textContent = error.message || 'Unable to clear announcement.';
+        $('announcementStatus').className = 'admin-status bad';
+      } finally { renderAuth(); }
+    });
+
+    $('loginBtn').addEventListener('click', async () => {
+      setStatus('Opening Google sign-in…');
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: AUTH_REDIRECT_URL, queryParams: { prompt: 'select_account' } }
+      });
+      if (error) setStatus(error.message, 'bad');
+    });
+    $('logoutBtn').addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      session = null;
+      renderAuth();
+      setStatus('Signed out.');
+    });
+    $('message').addEventListener('input', updatePreview);
+    $('publishForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!session) return setStatus('Sign in with Google first.', 'bad');
+      const payload = {
+        action: 'publish',
+        target_version: $('version').value.trim(),
+        message: $('message').value.trim(),
+        loadstring_url: $('loader').value.trim(),
+        expires_minutes: Number($('expiry').value)
+      };
+      $('publishBtn').disabled = true;
+      $('publishBtn').textContent = 'PUBLISHING…';
+      try {
+        const result = await postAdmin(payload);
+        setStatus('Published for Apex v' + result.target_version + '. Clients will compare versions and old clients will rejoin.', 'good');
+        $('publishForm').classList.add('hidden');
+        $('resetPanel').classList.remove('hidden');
+        let seconds = 5;
+        $('resetPanel').innerHTML = 'Command published.<br><span style="font-size:12px;color:var(--muted);font-weight:500">Form clears in ' + seconds + ' seconds.</span>';
+        resetTimer = setInterval(() => {
+          seconds -= 1;
+          if (seconds <= 0) {
+            clearInterval(resetTimer);
+            $('publishForm').reset();
+            $('message').value = 'UPD APEX!';
+            updatePreview();
+            $('publishForm').classList.remove('hidden');
+            $('resetPanel').classList.add('hidden');
+            $('publishBtn').textContent = 'PUBLISH REJOIN COMMAND';
+            renderAuth();
+          } else {
+            $('resetPanel').innerHTML = 'Command published.<br><span style="font-size:12px;color:var(--muted);font-weight:500">Form clears in ' + seconds + ' seconds.</span>';
+          }
+        }, 1000);
+      } catch (error) {
+        setStatus(error.message || 'Publish failed.', 'bad');
+        $('publishBtn').textContent = 'PUBLISH REJOIN COMMAND';
+        renderAuth();
+      }
+    });
+    $('clearBtn').addEventListener('click', async () => {
+      if (!confirm('Cancel the active Apex rejoin command?')) return;
+      $('clearBtn').disabled = true;
+      try {
+        await postAdmin({ action: 'clear' });
+        setStatus('Active rejoin command cancelled.', 'good');
+      } catch (error) {
+        setStatus(error.message || 'Unable to cancel command.', 'bad');
+      } finally { renderAuth(); }
+    });
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    session = sessionData.session;
+    renderAuth();
+    updatePreview();
+    updateAnnouncementPreview();
+    await refreshCurrentStatus();
+    supabase.auth.onAuthStateChange((_event, newSession) => {
+      session = newSession;
+      renderAuth();
+    });
+  </script>
+</body>
+</html>
